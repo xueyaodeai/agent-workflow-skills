@@ -106,7 +106,10 @@ class PromptConsistencyTests(unittest.TestCase):
         self.assertIn('reserve explicit caller-supplied hashes for concurrent-write protection', complexity)
         self.assertRegex(complexity, rf'(?m)^- {re.escape(OPEN_SOURCE_SURVEY)}(?: |$)')
         self.assertIn('regression check fails on the old code', markdown_section(text, '## Verify'))
-        self.assertIn('Minimum Complexity violations', markdown_section(text, '## Review'))
+        review = markdown_section(text, '## Review')
+        self.assertIn('Minimum Complexity violations', review)
+        self.assertIn('Distinguish runtime secrets and real cross-trust-zone exposure', review)
+        self.assertIn('same-trust-zone internal service', review)
 
     def test_planning_skills_require_open_source_survey_for_uncovered_needs(self):
         for skill, headings in (
