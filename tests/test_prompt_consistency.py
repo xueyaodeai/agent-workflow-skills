@@ -104,10 +104,13 @@ class PromptConsistencyTests(unittest.TestCase):
         self.assertIn('--git-common-dir', complexity)
         self.assertIn('out of version control by default', complexity)
         self.assertIn('reserve explicit caller-supplied hashes for concurrent-write protection', complexity)
+        self.assertIn('Do not mistake a small diff on top of a workaround for low lifecycle cost', complexity)
+        self.assertIn("encode governing invariants rather than a single incident's direction", complexity)
         self.assertRegex(complexity, rf'(?m)^- {re.escape(OPEN_SOURCE_SURVEY)}(?: |$)')
         self.assertIn('regression check fails on the old code', markdown_section(text, '## Verify'))
         review = markdown_section(text, '## Review')
         self.assertIn('Minimum Complexity violations', review)
+        self.assertIn('retroactive repair of retired artifacts', review)
         self.assertIn('Distinguish runtime secrets and real cross-trust-zone exposure', review)
         self.assertIn('same-trust-zone internal service', review)
 
