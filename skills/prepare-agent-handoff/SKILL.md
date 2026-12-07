@@ -1,19 +1,17 @@
 ---
 name: prepare-agent-handoff
-description: Prepare an execution handoff when another task, agent, environment, schedule, or evaluation lacks the context needed to continue reliably.
+description: Prepare a compact, self-contained execution handoff when another task, agent, environment, schedule, or evaluation lacks context to continue reliably.
 metadata:
-  version: 1.0.1
+  version: 2.0.0
 ---
 
 # Prepare an Agent Handoff
 
-Package only the context a destination lacks. A handoff is self-contained when the destination can act from inherited context or named accessible sources without hidden chat history; it need not copy the history itself.
+Package only the context the destination lacks. Cite accessible files, revisions, and trackers instead of copying chat history. If no execution boundary exists and the work is authorized here, do it directly instead of writing a handoff.
 
-## Choose what the destination needs
+## 1. Pick the smallest format
 
-If no execution boundary exists and the work is authorized here, perform the work instead of manufacturing a handoff.
-
-When the destination already inherits sufficient context, send only a task delta:
+When the destination already inherits sufficient context, send a 3-line task delta:
 
 ```text
 Task: <bounded objective>
@@ -21,56 +19,34 @@ Return: <deliverable>
 Bounds: <only consequential limits>
 ```
 
-Use the full contract below to fill only the consequential gaps in what the destination inherits.
-
-For a recurring schedule, external prompt, or evaluation case, read only the matching section of [references/contract-templates.md](references/contract-templates.md) and add its specialized fields to the core.
-
-## Full contract for a new context
-
-Include a detail only when removing it could change the destination's action, source selection, authority, or completion decision.
-
-Include the following when the destination cannot recover it through inherited context or named, accessible sources:
+For a fresh context, include only fields the destination cannot recover from inherited context or accessible links:
 
 ```text
-Why: <problem or preference, beneficiary, expected value, and basis>
-Outcome: <required result>
-Paths: <shortest complete path; best path under current constraints; chosen path and reason; they may be identical>
-Resume from: <authoritative source, revision or recheck, and necessary current state>
+Why: <goal and basis>
+Outcome: <observable result>
+Approach: <chosen route and any key tradeoff; omit if obvious>
+Resume from: <authoritative source, revision or recheck instruction, current state>
 Remaining work: <work the destination owns>
-Bounds: <consequential scope or authority limits>
-Done when: <full acceptance scenarios, pass conditions, verification method, evidence, and delivery boundary>
+Bounds: <consequential scope, authority, or data limits>
+Done when: <acceptance scenarios, verification method, and delivery boundary>
 ```
 
-Before handing off implementation, confirm every field of this core is ready; direct assignments follow the same check. Missing consequential decisions block dependent implementation; never defer them to an implementation agent just to launch it. A separately authorized clarification task may instead resolve a bounded uncertainty using its own ready contract. Reuse settled answers without repeated approval and do not invent answers. Unrelated ready, authorized work may continue.
+For a recurring schedule, external prompt, or evaluation case, load only the matching section of [references/contract-templates.md](references/contract-templates.md) and append its fields.
 
-Treat the destination as routing metadata. Include it only when the artifact may be reused or misrouted.
+## 2. Extract and check gaps
 
-## Inspect and extract
+Read supplied material, repo files, and live state before asking the user to repeat anything. Keep unresolved consequential decisions explicit rather than deferring them silently to an implementation agent; if needed, scope a bounded clarification handoff first.
 
-Read supplied material, applicable project files, current evidence, and authorized live state before asking the user to restate anything. For long-running work, cite durable plans, audits, repository paths, revisions, identifiers, or recheck instructions instead of copying history.
+Never invent permissions, facts, business rules, credentials, dates, or acceptance thresholds.
 
-Add completed work, decisions, non-goals, dependencies, a first action, validation detail, retry or stop behavior only when they can change execution. When facts, decisions, proposals, assumptions, or unresolved items coexist, label only the distinctions that matter.
+## 3. Deliver
 
-For implementation handoffs, carry only missing validation boundaries, internal invariants, and required failure behavior. Preserve the current need or concrete risk behind required recovery and compatibility, briefly explaining only unclear retained exceptions; exclude mechanisms for hypothetical future callers.
+Default to returning the contract directly in chat. For authorized local persistence outside Git, write under `$(git rev-parse --git-common-dir)/agent/` (or another accessible path) and link existing evidence rather than duplicating it.
 
-Ask one concise group of questions only when an undiscoverable user-only answer would materially change purpose, scope, path selection, authority, selected data, deliverable, or acceptance. Otherwise:
+Before returning, confirm:
 
-- discover the fact with a safe read;
-- preserve it as a blocker and assign only a bounded clarification task when authorized;
-- record a low-risk assumption only when the user delegated the choice.
+- Every referenced source is accessible to the destination, and drift-prone state carries a revision, timestamp, or recheck step.
+- Authority is preserved or narrowed, never expanded, and completion is observable.
+- No secrets, stale details, or empty sections remain.
 
-Never silently invent permissions, facts, business rules, source priority, metric definitions, credentials, dates, or acceptance thresholds.
-
-## Deliver and check
-
-Default to returning one compact contract in chat. For authorized local persistence, use `$(git rev-parse --git-common-dir)/agent/` in Git repositories or an existing authorized local location outside Git; the destination must be able to access it. Shared records belong in the project's own tracker within the authorized write scope. Do not commit process handoffs unless the user explicitly requests tracking them. Link to existing evidence rather than creating a second source of truth.
-
-Before returning it, verify that:
-
-- the destination can recover all four readiness points using inherited context or named accessible sources; inaccessible references are gaps, not inherited answers;
-- drift-prone state has a revision, identifier, timestamp, or recheck instruction;
-- the contract narrows or preserves applicable authority and never expands it;
-- completion is observable;
-- no secret, unnecessary personal information, stale detail, unsupported claim, or behavior-neutral boilerplate remains.
-
-Lead with the contract, use the destination's language, and omit empty sections. If a consequential user-only decision is still missing, return the smallest blocking question. Do not execute the handed-off work unless the user separately authorized it here.
+Lead with the contract in the destination's language. Do not execute the handed-off work unless separately authorized here.

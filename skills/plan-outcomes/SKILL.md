@@ -1,87 +1,55 @@
 ---
 name: plan-outcomes
-description: Define requirements, choose a complete path, and set verifiable acceptance. Use for requested planning, milestone design, or consequential scope and acceptance decisions.
+description: Define requirements, compare options when tradeoffs matter, and set verifiable acceptance criteria. Use for requested planning, milestone design, or consequential scope and acceptance decisions.
 metadata:
-  version: 1.0.3
+  version: 2.0.0
 ---
 
 # Plan Outcomes and Acceptance
 
-For a simple task, give a short plan in the user’s language and state the pass condition. For multiple requirements or stages, adapt the existing plan or use the [outcome-plan template](assets/outcome-plan.md). A readiness check applies to both plans and direct assignments: establish why, what, the shortest and best paths with a selected approach, and complete acceptance criteria.
+Turn goals into sourced requirements, clear execution stages, and decidable pass conditions. For simple tasks, return a concise plan in chat; for multi-stage work, update the active plan or adapt [assets/outcome-plan.md](assets/outcome-plan.md).
 
-Reuse settled answers and use the user’s language for questions and explanations. Do not invent answers. Missing consequential decisions block only dependent implementation. Give clarification its own bounded question, approach, and acceptance. Each executable child states the four points or references an accessible source that supplies them.
+Planning requests stay read-only unless implementation is also authorized. Keep durable local plans outside Git under `$(git rev-parse --git-common-dir)/agent/` unless the user asks to track them. When paired with `orchestrate-projects`, write directly into its active task plan or roadmap instead of creating a second file.
 
-## Choose the output boundary
+## 1. Separate facts, requirements, and assumptions
 
-- Split stages only for independent outcomes, real dependencies, or delivery boundaries. Make near-term tasks executable; keep distant work at the level of outcomes, dependencies, acceptance conditions, and a trigger for further detail.
-- Fill gaps in the existing plan and maintain one authoritative record. Return the plan in chat when durable files were not requested. For authorized local persistence, use `$(git rev-parse --git-common-dir)/agent/` in Git repositories or an existing authorized local location outside Git. Shared records belong in the project's own tracker within the authorized write scope. Do not commit process plans unless the user explicitly requests tracking them. Requests for planning only or no changes remain strictly read-only. Planning does not authorize implementation, commits, external task creation, or publication.
-- When used with `orchestrate-projects`, this skill owns requirements and acceptance content; that skill owns persistence, state, and coordination. Put the content in its existing task plan or roadmap rather than creating another ledger. This skill also works independently and requires no other skill.
+Inspect decision-relevant code, docs, and runtime state before proposing work, and keep four things distinct:
 
-## 1. Establish the goal and its basis
+- **Requirements:** who gets what observable result in which scenario, citing the user request or authoritative constraint.
+- **Current state:** verified behavior and concrete gaps (existing code is not automatically the target).
+- **Open decisions:** unresolved choices that change scope, interfaces, data handling, cost, or acceptance.
+- **Assumptions:** low-risk, reversible defaults with a brief rationale and recheck trigger.
 
-Read the user's requirements, existing plans, and decision-relevant code, documentation, or runtime evidence. Inspect only facts that can change scope, behavior, dependencies, or acceptance.
+Consider doing nothing, deferring, or reusing existing capabilities when relevant. Do not treat unconfirmed targets, dates, or inherited architecture as requirements.
 
-Distinguish the following instead of treating them all as commitments:
+## 2. Clarify in dependency order
 
-- **Requirements:** who needs which observable result in what scenario; cite the user request or authoritative constraint.
-- **Current state:** verified behavior and gaps. Existing code establishes current behavior, not automatically the target behavior.
-- **Open decisions:** answers that would change requirements, boundaries, or acceptance and cannot be obtained from existing evidence.
-- **Implementation assumptions:** replaceable technical choices or low-risk defaults; state the rationale and when to recheck. Architecture inherited from a plan is not inherently a requirement.
+Discover accessible facts first, then ask only the few questions whose answers change downstream branches—ordered by dependency, with impact and a recommended choice. When upstream items or records are incomplete—even in a read-only check—draft the missing content (such as concrete steps, provisional expected checks, or candidate config) from available context, clearly marked `provisional/to-confirm`, before asking the smallest decision question.
 
-State the beneficiary, current problem or explicit preference, expected value, target result, scope, and exclusions, with their basis. Consider doing nothing, deferring, or reusing existing behavior when that could change the decision; small repairs and personal preferences do not need a manufactured business case. Unsupported performance numbers, dates, priorities, or launch requirements are proposals, not confirmed criteria.
+Continue planning independent branches while waiting. Never silently convert an unanswered recommendation on a consequential choice into a confirmed decision. Give concrete scenarios and counterexamples for ambiguous terms (e.g., “complete”, “synced”).
 
-## 2. Clarify consequential questions in dependency order
+## 3. Define acceptance and select the approach
 
-Discover accessible facts before asking for user decisions. Prioritize questions that change downstream branches; defer questions that depend on unsettled answers. Ask only the few questions needed to advance the current decision, explaining their impact and recommended choices. When upstream items or records are incomplete—even in a read-only check—draft the missing content (such as concrete steps, provisional expected checks, or candidate config) from available context, clearly marked provisional/to-confirm, before asking the smallest decision question.
+Write decidable pass conditions before listing implementation tasks:
 
-Continue independent planning while waiting. Leave consequential scope, interface, data, cost, or external-effect decisions open rather than deciding for the user. Low-risk, reversible implementation choices may be provisional with a rationale. A recommended default the user did not address is not their decision: keep a consequential one open and ask about it directly. Do not keep interviewing to exhaust imagined branches or impose a universal reconfirmation gate.
+- Cover the happy path plus failure and boundary cases justified by requirements or real risks.
+- Name the exact observable check and evidence to obtain—vague goals like “tests pass” or “good UX” are not acceptance criteria.
+- Record **checks to perform**, never fictional passing results.
 
-Give concrete meanings and counterexamples for ambiguous terms that affect acceptance, such as "complete," "account," or "sync succeeded." When entities, relationships, or states matter, use the shortest business flow that explains who acts, how state changes, and which conditions must always hold. Model only concepts that change requirements or acceptance; do not require glossary or ADR files.
+Choose the simplest complete approach that meets full acceptance. Compare alternatives only when real time, cost, risk, or lifecycle tradeoffs exist; do not fabricate a second option when one path is clearly best.
 
-Check understanding against concrete scenarios: the happy path and important failure or boundary cases justified by requirements or existing risks. Surface conflicts between terminology, documentation, code, and the user's goal, distinguishing current behavior from intended behavior.
-
-Plan necessary boundary validation and observable failures, reusing established internal contracts; do not turn unrecoverable failures into empty, default, or apparently successful results. Require current needs or concrete risks for extra checks, recovery, compatibility, or extension points; briefly explain only retained exceptions whose basis is unclear, and exclude hypothetical future callers from required work.
-
-## 3. Define acceptance and compare paths
-
-Define pass conditions for each required outcome before deciding what work will establish them. Use stable references such as R1, A1, M1, and T1 for multiple requirements or stages; direct correspondence is sufficient for a simple task.
-
-Each acceptance criterion includes:
-
-- the scenario or preconditions and triggering action;
-- the observable expected result, including prohibited outcomes when necessary;
-- the verification method, specific pass condition, and expected evidence;
-- the associated requirement; add environment, version, data scope, or acceptance owner only when it changes the conclusion.
-
-"Implement the API," "tests pass," or "good user experience" alone do not prove a requirement. Specify the required API behavior, what the tests establish, or a manual check with a decidable result. Reuse suitable existing coverage; not every check needs automation. During planning, record **checks to perform and evidence to obtain**, never fictional passing results. If verification is unavailable, state the evidence gap, its impact, and how to close it.
-
-Compare paths against the same complete acceptance criteria:
-
-- **Shortest path:** the fastest known feasible route to the full agreed result, including necessary verification and delivery. A reduced-scope prototype is a different proposal, not completion of the original task.
-- **Best path:** the best-supported tradeoff under current time, cost, risk, maintenance, and migration constraints, not an idealized architecture or a claim of global optimality.
-- **Selected path:** the choice, rationale, material tradeoffs, and conditions that would justify revisiting it. The two paths may be identical; explain briefly instead of fabricating a second option.
-
-If existing in-repo primitives cannot cover a required architecture change or non-trivial mechanism, first search GitHub or other open-source hosts for actively maintained frameworks or libraries. Evaluate candidates before writing custom code. Compare direct adoption, composing mature open-source building blocks with a thin custom bridge, and borrowing proven schemas or algorithms against custom implementation. Record why leading candidates were selected, adapted, or rejected (such as build/runtime constraints, license, maintenance activity, or domain contract gaps).
-
-Use current evidence and delegated decision authority. If an unresolved value judgment would materially change the choice, block the dependent work rather than silently choosing for the user. Reversible technical details that do not change the contract remain implementation choices.
+If existing in-repo primitives cannot cover a required architecture change or non-trivial mechanism, first search GitHub or other open-source hosts for actively maintained frameworks or libraries. Evaluate candidates before writing custom code. Compare direct adoption, composing mature building blocks with a thin bridge, and adapting proven designs, and record why leading candidates were selected, adapted, or rejected.
 
 ## 4. Work backward to stages and tasks
 
-For multi-stage work, start with the final outcome. For each stage, state its independently observable result, associated requirements, necessary inputs, exit criteria, and evidence. Then identify the necessary tasks, each with an action, deliverable, dependencies, and acceptance references. Assign owners only for multiple people or cross-task execution. A stage may serve several requirements and a requirement may span stages, but identify where each requirement receives final acceptance.
+Split stages only at real dependency, delivery, or independently observable outcome boundaries. Keep near-term tasks executable (action, deliverable, dependencies, acceptance link) and distant work at outcome + refinement trigger.
 
-Final acceptance checks the complete user flow or overall deliverable and the agreed delivery boundary. Passing stages separately does not automatically prove the whole result. Publication, deployment, or an observation period is required only within the authorized scope. An exploration stage delivers an answer to a specific uncertainty and evidence for a decision; do not precommit to an implementation whose feasibility is unproven. When promoting an exploration prototype or local evaluation into mainline or CI, recheck that its inputs and credentials exist in the target runtime environment, reuse established in-repo primitives instead of local-only fixtures, confirm every new stage or artifact has a real consumer, and retire superseded fallback paths.
+When promoting a prototype or offline check into mainline or CI, verify that its inputs and credentials exist in the target runtime, reuse repo primitives over local fixtures, confirm a real consumer exists, and retire superseded paths.
 
-## 5. Check the plan for completeness
+## 5. Completeness check
 
-Inspect the following and repair gaps in the current plan:
+Before returning the plan, verify:
 
-- Are why, what, shortest/best paths, selected approach, and complete acceptance clear for every task proposed as ready, directly or through explicit inheritance?
-- Does every required outcome have owning work and a final pass condition? Does every task serve a requirement, necessary verification, or an established constraint?
-- Do stage inputs and outputs connect without circular dependencies or tasks that cannot start?
-- Have implementation preferences, suggested thresholds, open decisions, or future ideas been mistaken for requirements?
-- Is it clear when individual stages and the overall result are complete, and how to proceed while evidence is still missing?
-- Are non-goals, deferrals, and unmet requirements distinct? Removing or deferring required work needs the corresponding scope authority; do not downgrade it merely to close the project.
-
-When requirements change, update affected rationale, path choices, tasks, stage exit criteria, and final acceptance together. Identify invalidated evidence without automatically reopening every stage.
-
-Planning is complete when requirements have a basis, work and acceptance are traceable, dependencies are executable, and consequential open decisions are resolved or explicitly block their dependent portions. A plan may retain blocked branches, but must not describe them as ready to execute. Keep plan completion separate from implementation and acceptance status.
+- Every required outcome has owning work and a final pass condition, and every task serves a requirement, verification, or constraint.
+- Dependencies are acyclic and executable; non-goals, deferrals, and unmet requirements stay distinct.
+- Consequential open decisions explicitly block only their dependent tasks, and plan completion is kept separate from implementation or verification status.

@@ -1,4 +1,0 @@
-interface:
-  display_name: "HTML 验收报告"
-  short_description: "按验收标准核对已有证据，输出离线 HTML 报告"
-  default_prompt: "使用 $report-acceptance 将已商定的验收标准对应到现有证据，并写出离线 HTML 验收报告，用用户的语言回复。"

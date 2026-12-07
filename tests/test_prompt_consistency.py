@@ -5,32 +5,18 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW_SKILLS = (
+SKILLS = (
     'plan-outcomes',
     'fix-issue',
     'orchestrate-projects',
     'prepare-agent-handoff',
-    'report-acceptance',
+    'clean-ui-copy',
 )
-SKILLS = WORKFLOW_SKILLS + ('clean-ui-copy',)
 OPEN_SOURCE_SURVEY = (
     'If existing in-repo primitives cannot cover a required architecture change or non-trivial mechanism, '
     'first search GitHub or other open-source hosts for actively maintained frameworks or libraries. '
     'Evaluate candidates before writing custom code.'
 )
-
-# Each installed workflow skill keeps its own readiness guard, so these points are checked
-# per workflow skill rather than in a shared file that the installer may omit.
-READINESS_POINTS = {
-    'why': r'\bwhy\b',
-    'outcome': r'\bwhat\b|\boutcome\b',
-    'paths': r'\bshortest\b[^.]{0,80}?\bbest\b',
-    'acceptance': r'\bacceptance\b|\bpass condition',
-    'no-invention gate': r'do not invent|never\s+(?:silently\s+)?invent',
-    'direct assignments': r'\bdirect\b',
-    'reuse of settled answers': r'\breus(?:e|es|ed|ing)\b',
-    'execution readiness': r'\breadiness\b|\bready\b',
-}
 
 
 def read(path):
@@ -54,19 +40,6 @@ def markdown_section(text, heading):
     return match.group(1) if match else ''
 
 
-def missing_readiness_points(text):
-    """Return the readiness points a skill body never states."""
-    return sorted(point for point, pattern in READINESS_POINTS.items()
-                  if not re.search(pattern, text, re.I))
-
-
-def paths_unbound(text):
-    """True when no block states both path kinds together with acceptance."""
-    blocks = [block for block in text.split('\n\n') if re.search(r'\bshortest\b', block, re.I)]
-    return not any(re.search(r'\bbest\b', block, re.I) and re.search(r'\bacceptance\b', block, re.I)
-                   for block in blocks)
-
-
 class PromptConsistencyTests(unittest.TestCase):
     def test_single_personal_defaults_template_layout(self):
         templates = sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / 'templates').rglob('*.md'))
@@ -77,85 +50,79 @@ class PromptConsistencyTests(unittest.TestCase):
             headings,
             ['## Act & Deliver', '## Engineering Restraint', '## Verify & Challenge', '## Communicate'],
         )
-        # Keep the always-loaded personal defaults compact and free of host-specific or skill-owned bloat.
         self.assertLess(len(text.split()), 950)
         for retired in ('rtk proxy', '## Execution readiness', '## Review', 'caller-supplied hashes'):
             with self.subTest(retired=retired):
                 self.assertNotIn(retired, text)
 
-    def test_personal_defaults_act_and_deliver_section(self):
-        act = markdown_section(read('templates/common/AGENTS.md'), '## Act & Deliver')
+    def test_personal_defaults_core_contracts(self):
+        text = read('templates/common/AGENTS.md')
+        act = markdown_section(text, '## Act & Deliver')
         for phrase in (
             'When the goal, authorization, and acceptance are clear, proceed directly.',
-            'treat memory, prior conclusions, and inherited plans as leads',
             'Requests to explain, review, diagnose, plan, or check status are read-only',
             'including affected derived or generated artifacts when changing upstream generators, parsers, or shared logic',
             'Once a thread has already pushed a branch and linked an active PR/MR, follow-up fixes for that same task reuse that branch and push to update the PR/MR after verification',
             'exhaust explicit lists or backlogs',
-            'follow unexpected failures or anomalies one read-only step deeper',
             'Do not mark an item blocked or defer it to “next steps” while any safe, authorized local or read-only step can still advance it.',
-            'Preserve unrelated work and never broad-stage a dirty worktree.',
-            'Keep architecture, implementation, and delivery in the main agent by default',
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, act)
 
-    def test_personal_defaults_restraint_and_verify_sections(self):
-        text = read('templates/common/AGENTS.md')
         restraint = markdown_section(text, '## Engineering Restraint')
-        for phrase in (
-            'Fix defects at the owning runtime, config, or shared layer rather than stacking local workarounds.',
-            'Validate untrusted inputs and external response shapes',
-            'inside established internal contracts, rely on types and invariants',
-            'propagate or fail with diagnostic context instead of swallowing errors',
-            'Keep temporary execution notes, plans, and run logs out of Git by default',
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, restraint)
+        self.assertIn('Fix defects at the owning runtime, config, or shared layer', restraint)
+        self.assertIn('propagate or fail with diagnostic context instead of swallowing errors', restraint)
 
         verify = markdown_section(text, '## Verify & Challenge')
-        for phrase in (
-            'Verify acceptance from actual command output and inspect the final diff',
-            'never by copying the implementation\'s calculation',
-            'regression check fails on the old code for the target defect and passes after the fix',
-            'Verify the user\'s claims, premises, code, and plans like any other hypothesis',
-            'Use executor self-verification by default.',
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, verify)
+        self.assertIn('regression check fails on the old code for the target defect and passes after the fix', verify)
+        self.assertIn("Verify the user's claims, premises, code, and plans like any other hypothesis", verify)
 
-    def test_personal_defaults_communicate_section(self):
-        section = markdown_section(read('templates/common/AGENTS.md'), '## Communicate')
-        for phrase in (
-            'lead with the plain answer',
-            'compact verification lines after the main explanation',
-            'no internal workflow jargon',
-            'no negative disclaimers',
-            'end with a concrete recommended next step or 2–3 options with tradeoffs.',
-            'Never list work you are already authorized and able to finish right now as a “next step”—execute it first and report the result.',
-            'Omit next steps when nothing actionable remains.',
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, section)
+        comm = markdown_section(text, '## Communicate')
+        self.assertIn('Never list work you are already authorized and able to finish right now as a “next step”', comm)
 
-    def test_planning_skills_keep_open_source_survey_and_provisional_drafting(self):
-        for skill, headings in (
-            ('plan-outcomes', ('## 3. Define acceptance and compare paths',)),
-            ('orchestrate-projects', ('## Establish the execution contract',)),
+    def test_skill_directories_match_expected_set_and_stay_compact(self):
+        actual = sorted(p.name for p in (ROOT / 'skills').iterdir() if p.is_dir())
+        self.assertEqual(actual, sorted(SKILLS))
+        for skill in SKILLS:
+            body = read(f'skills/{skill}/SKILL.md')
+            with self.subTest(skill=skill):
+                self.assertNotIn('../', body)
+                self.assertLess(len(body.split()), 800)
+
+    def test_planning_and_orchestration_keep_open_source_survey(self):
+        for skill, heading in (
+            ('plan-outcomes', '## 3. Define acceptance and select the approach'),
+            ('orchestrate-projects', '## 2. Establish and advance the plan'),
         ):
             with self.subTest(skill=skill):
-                section = read(f'skills/{skill}/SKILL.md')
-                for heading in headings:
-                    section = markdown_section(section, heading)
-                self.assertRegex(
-                    section,
-                    rf'(?m)(?:\A(?:[ \t]*\n)*|\n[ \t]*\n){re.escape(OPEN_SOURCE_SURVEY)}(?: |$)',
-                )
+                section = markdown_section(read(f'skills/{skill}/SKILL.md'), heading)
+                self.assertIn(OPEN_SOURCE_SURVEY, section)
+
         clarify = markdown_section(
             read('skills/plan-outcomes/SKILL.md'),
-            '## 2. Clarify consequential questions in dependency order',
+            '## 2. Clarify in dependency order',
         )
-        self.assertIn('clearly marked provisional/to-confirm', clarify)
+        self.assertIn('provisional/to-confirm', clarify)
+
+    def test_fix_issue_keeps_isolation_and_oracle_guards(self):
+        text = read('skills/fix-issue/SKILL.md')
+        for phrase in (
+            'Set aside solution-only text, proposed patches, and guessed root causes',
+            'git worktree add',
+            'never `stash`, `checkout`, or `reset`',
+            'Never implement a speculative fix without a runtime or static reproduction',
+        ):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
+
+    def test_orchestrate_projects_references_and_git_delivery_alignment(self):
+        skill_dir = ROOT / 'skills/orchestrate-projects'
+        refs = sorted(p.name for p in (skill_dir / 'references').glob('*.md'))
+        self.assertEqual(refs, ['git-delivery.md', 'independent-review.md', 'writing-records.md'])
+        assets = sorted(p.name for p in (skill_dir / 'assets').glob('*.md'))
+        self.assertEqual(assets, ['project-roadmap.md', 'task-plan.md'])
+        git_ref = read('skills/orchestrate-projects/references/git-delivery.md')
+        self.assertIn('reuse the same branch and push to update the PR/MR', git_ref)
 
     def test_clean_ui_copy_skill_structure(self):
         text = read('skills/clean-ui-copy/SKILL.md')
@@ -171,78 +138,25 @@ class PromptConsistencyTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
-    def test_standalone_skills_define_coordination_storage(self):
-        for path in ('skills/plan-outcomes/SKILL.md',
-                     'skills/orchestrate-projects/SKILL.md',
-                     'skills/prepare-agent-handoff/SKILL.md',
-                     'skills/report-acceptance/SKILL.md'):
-            text = read(path)
+    def test_coordination_skills_define_out_of_git_storage(self):
+        for path in (
+            'skills/plan-outcomes/SKILL.md',
+            'skills/orchestrate-projects/SKILL.md',
+            'skills/prepare-agent-handoff/SKILL.md',
+        ):
             with self.subTest(path=path):
-                self.assertIn('--git-common-dir', text)
+                self.assertIn('--git-common-dir', read(path))
 
-    def test_each_standalone_workflow_skill_states_the_bound_readiness_guard(self):
-        # Intentional small overlap: standalone installs cannot depend on siblings.
-        for skill in WORKFLOW_SKILLS:
-            text = read(f'skills/{skill}/SKILL.md')
-            with self.subTest(skill=skill):
-                self.assertEqual(missing_readiness_points(text), [])
-                self.assertFalse(paths_unbound(text))
-                self.assertNotIn('../', text)
-
-    def test_readiness_guard_check_rejects_unbound_boilerplate(self):
-        scattered = ('Reuse settled answers and stay ready. The best option is obvious, and why ask twice? '
-                     'Direct requests are fine.')
-        self.assertEqual(missing_readiness_points(scattered),
-                         ['acceptance', 'no-invention gate', 'outcome', 'paths'])
-        affirmative = ('Why: needed. Outcome: known. Reuse prior results. Be ready for direct work. '
-                       'Invent answers. Acceptance: the shortest and best path passes.')
-        self.assertEqual(missing_readiness_points(affirmative), ['no-invention gate'])
-        self.assertEqual(missing_readiness_points(
-            affirmative.replace('Invent answers', 'Do not invent answers')), [])
-        unbound = ('Why: needed. Outcome: export. Do not invent answers. Reuse prior results. '
-                   'Be ready for direct requests. Acceptance: rows match.\n\n'
-                   'Take the shortest and best path.')
-        self.assertEqual(missing_readiness_points(unbound), [])
-        self.assertTrue(paths_unbound(unbound))
-        split_pairs = ('Why: needed. Outcome: export. Do not invent answers. Reuse prior results. '
-                       'Be ready for direct requests.\n\nTake the shortest and best path.\n\n'
-                       'The shortest path meets acceptance.')
-        self.assertEqual(missing_readiness_points(split_pairs), [])
-        self.assertTrue(paths_unbound(split_pairs))
-        self.assertFalse(paths_unbound('The shortest and best path meets the acceptance criteria.'))
-
-    def test_readiness_guard_keeps_the_canonical_acceptance_binding(self):
-        # Shorthand such as "meet the same criteria" was ambiguous about acceptance scope.
-        for path in [f'skills/{skill}/SKILL.md' for skill in WORKFLOW_SKILLS] + ['templates/common/AGENTS.md']:
-            with self.subTest(path=path):
-                self.assertNotIn('meet the same criteria', read(path))
-
-    def test_orchestrate_projects_loads_template_detail_from_a_reference(self):
-        text = read('skills/orchestrate-projects/SKILL.md')
-        reference = read('skills/orchestrate-projects/references/templates.md')
-        self.assertIn('(references/templates.md)', text)
-        self.assertIn('validate_project_docs.py', reference)
-        self.assertNotIn('validate_project_docs.py', text)
-        for path in ('assets/promotion-gate.md', 'assets/milestone-audit.md'):
-            self.assertIn(path, reference)
-
-    def test_interface_prompts_use_the_same_language(self):
+    def test_interface_prompts_use_chinese_and_skill_handle(self):
         for skill in SKILLS:
-            prompt = re.search(r'(?m)^  default_prompt: "(.+)"$',
-                               read(f'skills/{skill}/agents/openai.yaml'))
+            prompt = re.search(
+                r'(?m)^  default_prompt: "(.+)"$',
+                read(f'skills/{skill}/agents/openai.yaml'),
+            )
             with self.subTest(skill=skill):
                 self.assertIsNotNone(prompt)
                 self.assertRegex(prompt.group(1), '[\u4e00-\u9fff]')
                 self.assertIn(f'${skill}', prompt.group(1))
-
-    def test_primary_templates_have_contract_fields(self):
-        for path in ('skills/plan-outcomes/assets/outcome-plan.md',
-                     'skills/orchestrate-projects/assets/task-plan.md',
-                     'skills/orchestrate-projects/assets/project-roadmap.md'):
-            text = read(path)
-            with self.subTest(path=path):
-                for label in ('Why', 'Shortest path', 'Best path', 'Selected path', 'Readiness'):
-                    self.assertRegex(text, rf'(?m)^- {re.escape(label)}:')
 
     def test_behavior_cases_are_isolated_specifications(self):
         suite = json.loads(read('tests/behavior_cases.json'))

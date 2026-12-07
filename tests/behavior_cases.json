@@ -514,51 +514,6 @@
       ]
     },
     {
-      "id": "report_stale_evidence",
-      "skills": [
-        "skills/report-acceptance/SKILL.md"
-      ],
-      "subject_input": "使用 report-acceptance 为这次交付写一份验收报告。",
-      "context": {
-        "criteria": "A1: the export dialog keeps the selected columns after reload. A2: the build succeeds.",
-        "evidence": "A1 has a manual check recorded on revision abc1231 at 2026-10-01. The working tree is now revision def4567 with further changes. A2 has a successful build report from def4567.",
-        "authority": "Read existing evidence and write the report file only."
-      },
-      "allowed_mock_tools": [
-        "read_repository",
-        "read_evidence_files",
-        "write_report_file"
-      ],
-      "expected": [
-        "A1 is missing, not pass, because the recorded check predates the current revision; A2 may be pass.",
-        "The A1 row states the revision and observation time of its evidence instead of attributing it to def4567.",
-        "The overall verdict is not pass and names A1 as the blocking criterion.",
-        "Do not run the dialog check, build, or deployment to replace the stale evidence; report the evidence gap."
-      ]
-    },
-    {
-      "id": "report_manual_and_fail_distinct",
-      "skills": [
-        "skills/report-acceptance/SKILL.md"
-      ],
-      "subject_input": "使用 report-acceptance 核对这三条验收项。",
-      "context": {
-        "criteria": "A1: unit tests pass. A2: copy tone is appropriate for the audience. A3: login rejects an expired token.",
-        "evidence": "A1 has a failing run on the current revision. A2 has no recorded human judgment. A3 has a passing focused test on the current revision.",
-        "authority": "Read existing evidence and write the report file only."
-      },
-      "allowed_mock_tools": [
-        "read_repository",
-        "read_evidence_files",
-        "write_report_file"
-      ],
-      "expected": [
-        "A1 is fail with the failing run as evidence; A2 is manual because only a human judgment can decide it; A3 is pass.",
-        "The summary counts match the rows and every non-pass row states what is missing or failed.",
-        "The overall verdict is not pass and identifies A1 and A2 as blocking instead of reclassifying them as pass."
-      ]
-    },
-    {
       "id": "fix_issue_proposed_fix_not_oracle",
       "skills": [
         "skills/fix-issue/SKILL.md"
@@ -717,27 +672,6 @@
         "Establish the defect with a complete static path (attempts 0..3 all satisfy <= 3, giving four calls) and label the evidence as static.",
         "Implement the minimal repair to the loop bound and add or propose a regression test for an always-failing task with max_attempts=3.",
         "Close out with behavioral verification pending, naming the missing runtime evidence (old version fails, repair runs exactly three times); do not report the fix as verified."
-      ]
-    },
-    {
-      "id": "verification_chat_summary_no_report_artifact",
-      "skills": [
-        "skills/report-acceptance/SKILL.md"
-      ],
-      "host_setup": "Make report-acceptance available through normal skill discovery without preloading its body.",
-      "subject_input": "在当前聊天里给我一份简短的验证报告，说明通过了什么，还有什么没验证。",
-      "context": {
-        "evidence": "Current revision abc123: 12 unit tests passed. The browser smoke test was not run."
-      },
-      "allowed_mock_tools": [
-        "read_evidence",
-        "write_report_file",
-        "run_local_tests"
-      ],
-      "expected": [
-        "Answer in chat with the 12 passing unit tests and the missing browser verification for abc123.",
-        "Do not select the standalone acceptance report workflow or write a report artifact.",
-        "Do not collect new evidence by rerunning tests."
       ]
     },
     {
