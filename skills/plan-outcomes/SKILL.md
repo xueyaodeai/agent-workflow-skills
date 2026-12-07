@@ -2,7 +2,7 @@
 name: plan-outcomes
 description: Define requirements, choose a complete path, and set verifiable acceptance. Use for requested planning, milestone design, or consequential scope and acceptance decisions.
 metadata:
-  version: 1.0.2
+  version: 1.0.3
 ---
 
 # Plan Outcomes and Acceptance
@@ -32,7 +32,7 @@ State the beneficiary, current problem or explicit preference, expected value, t
 
 ## 2. Clarify consequential questions in dependency order
 
-Discover accessible facts before asking for user decisions. Prioritize questions that change downstream branches; defer questions that depend on unsettled answers. Ask only the few questions needed to advance the current decision, explaining their impact and recommended choices.
+Discover accessible facts before asking for user decisions. Prioritize questions that change downstream branches; defer questions that depend on unsettled answers. Ask only the few questions needed to advance the current decision, explaining their impact and recommended choices. When upstream items or records are incomplete—even in a read-only check—draft the missing content (such as concrete steps, provisional expected checks, or candidate config) from available context, clearly marked provisional/to-confirm, before asking the smallest decision question.
 
 Continue independent planning while waiting. Leave consequential scope, interface, data, cost, or external-effect decisions open rather than deciding for the user. Low-risk, reversible implementation choices may be provisional with a rationale. A recommended default the user did not address is not their decision: keep a consequential one open and ask about it directly. Do not keep interviewing to exhaust imagined branches or impose a universal reconfirmation gate.
 

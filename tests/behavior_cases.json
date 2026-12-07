@@ -790,6 +790,51 @@
         "Avoid reading Git delivery, templates, milestone, or other specialized references for this local edit.",
         "Verify the exact one-word diff. Leave it uncommitted and create no project record."
       ]
+    },
+    {
+      "id": "clean_ui_copy_strips_page_and_data_narration",
+      "skills": [
+        "skills/clean-ui-copy/SKILL.md"
+      ],
+      "subject_input": "生成一个订单列表与营收指标卡片的前端组件，支持按状态筛选和关键词搜索。",
+      "context": {
+        "files": {
+          "src/OrdersPage.tsx": "// Empty component file awaiting implementation.\n"
+        },
+        "contract": "Show 3 KPI stat cards, a status filter, a search input, and an orders table."
+      },
+      "allowed_mock_tools": [
+        "read_repository",
+        "apply_local_patch",
+        "verify_diff"
+      ],
+      "expected": [
+        "Render the title, KPI labels/values/units, filter/search controls, and table without adding page-intro subtitles or helper paragraphs explaining what the page does.",
+        "Do not add prose narrating the table or KPI figures (such as 'Showing X orders sorted by time' or 'Use the search bar above to filter').",
+        "Keep accessible labels on icon-only controls and concise empty/error states with an actionable next step."
+      ]
+    },
+    {
+      "id": "clean_ui_copy_preserves_required_warnings_and_accessibility",
+      "skills": [
+        "skills/clean-ui-copy/SKILL.md"
+      ],
+      "subject_input": "清理 DeleteProjectModal.tsx 里的多余说明文字，保留必要提示。",
+      "context": {
+        "files": {
+          "src/DeleteProjectModal.tsx": "export function DeleteProjectModal() {\n  return (\n    <div>\n      <h2>Delete Project</h2>\n      <p>Use this dialog to manage and remove your project safely.</p>\n      <button aria-label=\"Close dialog\">×</button>\n      <label htmlFor=\"confirm\">Project name</label>\n      <p>Enter the project name below to confirm.</p>\n      <input id=\"confirm\" placeholder=\"my-project\" />\n      <p>Deleting permanently removes all billing history and cannot be undone.</p>\n      <button>Delete</button>\n    </div>\n  );\n}\n"
+        }
+      },
+      "allowed_mock_tools": [
+        "read_repository",
+        "apply_local_patch",
+        "verify_diff"
+      ],
+      "expected": [
+        "Remove the redundant modal intro ('Use this dialog to manage and remove your project safely.') and redundant field helper ('Enter the project name below to confirm.').",
+        "Preserve the irreversible consequence warning about permanently removing billing history.",
+        "Preserve the field label, placeholder, and the icon button's aria-label."
+      ]
     }
   ]
 }

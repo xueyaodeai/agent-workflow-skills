@@ -11,6 +11,7 @@ Reusable agent skills for durable project coordination, issue resolution, and ev
 | `orchestrate-projects` | Coordinate long-running projects across tasks, milestones, branches, worktrees, and roadmap transitions. |
 | `prepare-agent-handoff` | Package current context into a self-contained execution, schedule, external-model, or evaluation contract. |
 | `report-acceptance` | Map agreed acceptance criteria to existing evidence and write an offline HTML acceptance report. |
+| `clean-ui-copy` | Keep frontend interfaces free of redundant prose that explains the page, layout, controls, or displayed data. |
 
 Each skill is self-contained under `skills/<skill-name>/` and includes its own triggering metadata, workflow, and optional references or templates.
 
@@ -44,9 +45,9 @@ Replace `orchestrate-projects` with another listed skill as needed. Repeat `-a` 
 
 [`templates/common/AGENTS.md`](templates/common/AGENTS.md) is an opt-in personal working-agreement for any agent. It is not repository guidance and is not installed by `npx skills add`.
 
-Review and adapt environment and authority rules before use, especially high-output command filters, language-specific read-only phrases, and the local commit policy. Copy or symlink the template into the personal or project guidance file your host reads (`AGENTS.md`, or `CLAUDE.md` for Claude Code).
+The template stays intentionally compact—covering high-frequency delivery, engineering restraint, verification, and communication defaults—while heavier planning, project coordination, independent review, and UI copy rules live in their dedicated skills. Review and adapt authority rules (such as active PR/MR follow-up pushes and local commit policy) before copying or symlinking into `AGENTS.md` or `CLAUDE.md`.
 
-The template's Minimum Complexity rules constrain defensive programming: validate at trust boundaries, rely on established internal contracts, justify fallback/retry/compatibility mechanisms with current needs or specific risks, preserve diagnostic failures, and add abstractions for current callers. `plan-outcomes`, `orchestrate-projects`, and `prepare-agent-handoff` carry the relevant planning, implementation, and handoff constraints for standalone use. For direct coding tasks, load the personal defaults through the host's guidance file.
+The template's Engineering Restraint rules constrain defensive programming: validate at trust boundaries, rely on established internal contracts, justify fallback/retry/compatibility mechanisms with current needs or specific risks, preserve diagnostic failures, and add abstractions for current callers. `plan-outcomes`, `orchestrate-projects`, and `prepare-agent-handoff` carry the relevant planning, implementation, and handoff constraints for standalone use. For direct coding tasks, load the personal defaults through the host's guidance file.
 
 For Codex, point the personal guidance file at this template so edits stay in the repo:
 
