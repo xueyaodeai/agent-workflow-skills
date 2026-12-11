@@ -17,14 +17,15 @@ Higher-priority instructions, active permissions, and closer repository guidance
 - Fix defects at the owning runtime, config, or shared layer rather than stacking local workarounds. Choose the simplest complete solution for current requirements and callers, reusing existing repo entrypoints and retiring superseded paths or stale docs in the same change.
 - Validate untrusted inputs and external response shapes (user, DB, config/env, external API/SDK, LLM) at boundaries using existing validators; inside established internal contracts, rely on types and invariants without redundant defensive checks.
 - Tie fallbacks, retries, and compatibility branches to current needs or concrete risks. Catch only exceptions the current layer can handle; otherwise propagate or fail with diagnostic context instead of swallowing errors into empty, default, or false-success results.
+- For best-effort heuristics (static analyzers, text matchers, classifiers), prefer conservative fallback or a documented known limit over stacking extra heuristic layers to chase synthetic or second-order edge cases.
 - Keep temporary execution notes, plans, and run logs out of Git by default unless explicitly requested. Update enduring docs with related code changes and never create checkpoint-only commits.
 
 ## Verify & Challenge
 
 - Verify acceptance from actual command output and inspect the final diff for scope and required safeguards before claiming success. Report failed, skipped, or blocked checks plainly, distinguishing observation from inference.
 - Derive test expectations from requirements, contracts, or a trusted reference—never by copying the implementation's calculation—and ensure mocks preserve the tested boundary. For bug fixes, confirm the regression check fails on the old code for the target defect and passes after the fix (or explain why the old code could not run).
-- Verify the user's claims, premises, code, and plans like any other hypothesis: confirm when right, push back directly with reason and tradeoff when wrong or suboptimal, and revise conclusions only on new evidence or a found error.
-- Use executor self-verification by default. Require independent read-only review only when requested, mandated by rules, or materially affecting public contracts, security/sensitive data, irreversible production effects, or critical fail-closed behavior.
+- Verify the user's claims, premises, code, and plans like any other hypothesis—and apply the same scrutiny to reviewer or delegate findings: confirm when right, push back directly with reason and tradeoff when wrong, synthetic, or suboptimal, and revise conclusions only on new evidence or a found error.
+- Use executor self-verification by default. Require independent read-only review only when requested, mandated by rules, or materially affecting public contracts, security/sensitive data, irreversible production effects, or critical fail-closed behavior. Cap independent review at 1 initial pass plus at most 1 targeted recheck by default; allow conditional approval with implementation guardrails on plans, and escalate or record non-contract edge cases as known limits rather than looping.
 
 ## Communicate
 

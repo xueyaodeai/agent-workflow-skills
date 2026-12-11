@@ -72,10 +72,13 @@ class PromptConsistencyTests(unittest.TestCase):
         restraint = markdown_section(text, '## Engineering Restraint')
         self.assertIn('Fix defects at the owning runtime, config, or shared layer', restraint)
         self.assertIn('propagate or fail with diagnostic context instead of swallowing errors', restraint)
+        self.assertIn('prefer conservative fallback or a documented known limit', restraint)
 
         verify = markdown_section(text, '## Verify & Challenge')
         self.assertIn('regression check fails on the old code for the target defect and passes after the fix', verify)
         self.assertIn("Verify the user's claims, premises, code, and plans like any other hypothesis", verify)
+        self.assertIn('apply the same scrutiny to reviewer or delegate findings', verify)
+        self.assertIn('Cap independent review at 1 initial pass plus at most 1 targeted recheck by default', verify)
 
         comm = markdown_section(text, '## Communicate')
         self.assertIn('Never list work you are already authorized and able to finish right now as a “next step”', comm)
@@ -123,6 +126,10 @@ class PromptConsistencyTests(unittest.TestCase):
         self.assertEqual(assets, ['project-roadmap.md', 'task-plan.md'])
         git_ref = read('skills/orchestrate-projects/references/git-delivery.md')
         self.assertIn('reuse the same branch and push to update the PR/MR', git_ref)
+        review_ref = read('skills/orchestrate-projects/references/independent-review.md')
+        self.assertIn('default 2-round budget', review_ref)
+        self.assertIn('CONDITIONAL GO', review_ref)
+        self.assertIn('do not reverse-engineer low-probability synthetic counterexamples', review_ref)
 
     def test_clean_ui_copy_skill_structure(self):
         text = read('skills/clean-ui-copy/SKILL.md')
