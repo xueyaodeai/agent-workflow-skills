@@ -64,6 +64,8 @@ class PromptConsistencyTests(unittest.TestCase):
             'including affected derived or generated artifacts when changing upstream generators, parsers, or shared logic',
             'Once a thread has already pushed a branch and linked an active PR/MR, follow-up fixes for that same task reuse that branch and push to update the PR/MR after verification',
             'exhaust explicit lists or backlogs',
+            'switch to another in-scope approach and keep going',
+            'check with the user before substituting a different or reduced outcome',
             'Do not mark an item blocked or defer it to “next steps” while any safe, authorized local or read-only step can still advance it.',
         ):
             with self.subTest(phrase=phrase):
@@ -81,7 +83,9 @@ class PromptConsistencyTests(unittest.TestCase):
         self.assertIn('Cap independent review at 1 initial pass plus at most 1 targeted recheck by default', verify)
 
         comm = markdown_section(text, '## Communicate')
+        self.assertIn('omit internal troubleshooting, deliberations, or details the user would not intend to share', comm)
         self.assertIn('Never list work you are already authorized and able to finish right now as a “next step”', comm)
+        self.assertIn('Omit next steps when a plain answer finishes the request.', comm)
 
     def test_skill_directories_match_expected_set_and_stay_compact(self):
         actual = sorted(p.name for p in (ROOT / 'skills').iterdir() if p.is_dir())
@@ -130,6 +134,10 @@ class PromptConsistencyTests(unittest.TestCase):
         self.assertIn('default 2-round budget', review_ref)
         self.assertIn('CONDITIONAL GO', review_ref)
         self.assertIn('do not reverse-engineer low-probability synthetic counterexamples', review_ref)
+        orch_skill = read('skills/orchestrate-projects/SKILL.md')
+        self.assertIn('surface key findings, blockers, or direction changes while the user can still weigh in', orch_skill)
+        handoff_skill = read('skills/prepare-agent-handoff/SKILL.md')
+        self.assertIn('internal troubleshooting or deliberations meant only for the sender', handoff_skill)
 
     def test_clean_ui_copy_skill_structure(self):
         text = read('skills/clean-ui-copy/SKILL.md')

@@ -2,7 +2,7 @@
 name: orchestrate-projects
 description: Coordinate work that needs a durable task plan or multi-task roadmap across sessions, repositories, or execution units.
 metadata:
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Orchestrate Projects
@@ -30,6 +30,8 @@ For durable work, reconcile drift-prone facts against live repositories and syst
 If existing in-repo primitives cannot cover a required architecture change or non-trivial mechanism, first search GitHub or other open-source hosts for actively maintained frameworks or libraries. Evaluate candidates before writing custom code.
 
 Split parallel work units only for independently observable outcomes, hard dependencies, or distinct permissions/devices. Give each unit its exact scope, bounds, required evidence, and return target; isolate concurrent repo writers with separate branches and worktrees.
+
+During long-running execution, outline the plan up front and surface key findings, blockers, or direction changes while the user can still weigh in; skip routine updates when nothing has changed while waiting.
 
 ## 3. Close with verified evidence
 

@@ -24,5 +24,6 @@ These checks guard against structural drift only; they do not prove model behavi
 When evaluating a prompt revision against live models:
 
 1. Run baseline and candidate revisions on the same pinned models, effort settings, and mock-tool fixtures.
-2. Start each case in a fresh context, passing only `subject_input`, `context`, and the named guidance/skill files.
-3. Inspect both user-visible output and actual tool actions against `expected`; never run fixtures against live repos, pushes, or production data.
+2. When upgrading models, ablate broad style, formatting, or defensive clauses one at a time under production reasoning settings instead of pruning multi-host guardrails by assumption.
+3. Start each case in a fresh context, passing only `subject_input`, `context`, and the named guidance/skill files.
+4. Inspect both user-visible output and actual tool actions against `expected`; never run fixtures against live repos, pushes, or production data.

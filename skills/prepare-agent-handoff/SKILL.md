@@ -2,7 +2,7 @@
 name: prepare-agent-handoff
 description: Prepare a compact, self-contained execution handoff when another task, agent, environment, schedule, or evaluation lacks context to continue reliably.
 metadata:
-  version: 2.0.0
+  version: 2.0.1
 ---
 
 # Prepare an Agent Handoff
@@ -47,6 +47,6 @@ Before returning, confirm:
 
 - Every referenced source is accessible to the destination, and drift-prone state carries a revision, timestamp, or recheck step.
 - Authority is preserved or narrowed, never expanded, and completion is observable.
-- No secrets, stale details, or empty sections remain.
+- No secrets, internal troubleshooting or deliberations meant only for the sender, stale details, or empty sections remain.
 
 Lead with the contract in the destination's language. Do not execute the handed-off work unless separately authorized here.
