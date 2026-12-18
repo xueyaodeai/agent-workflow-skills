@@ -9,13 +9,11 @@ SKILLS = (
     'plan-outcomes',
     'fix-issue',
     'orchestrate-projects',
-    'prepare-agent-handoff',
     'clean-ui-copy',
 )
 OPEN_SOURCE_SURVEY = (
-    'If existing in-repo primitives cannot cover a required architecture change or non-trivial mechanism, '
-    'first search GitHub or other open-source hosts for actively maintained frameworks or libraries. '
-    'Evaluate candidates before writing custom code.'
+    'For an architecture change or non-trivial mechanism that existing in-repo primitives cannot cover, '
+    'check actively maintained open-source libraries or frameworks before proposing custom code.'
 )
 
 
@@ -96,24 +94,17 @@ class PromptConsistencyTests(unittest.TestCase):
                 self.assertNotIn('../', body)
                 self.assertLess(len(body.split()), 800)
 
-    def test_planning_and_orchestration_keep_open_source_survey(self):
-        for skill, heading in (
-            ('plan-outcomes', '## 3. Define acceptance and select the approach'),
-            ('orchestrate-projects', '## 2. Establish and advance the plan'),
-        ):
-            with self.subTest(skill=skill):
-                section = markdown_section(read(f'skills/{skill}/SKILL.md'), heading)
-                self.assertIn(OPEN_SOURCE_SURVEY, section)
-
-        clarify = markdown_section(
+    def test_planning_keeps_open_source_survey(self):
+        section = markdown_section(
             read('skills/plan-outcomes/SKILL.md'),
-            '## 2. Clarify in dependency order',
+            '## 3. Define acceptance and select the approach',
         )
-        self.assertIn('provisional/to-confirm', clarify)
+        self.assertIn(OPEN_SOURCE_SURVEY, section)
 
     def test_fix_issue_keeps_isolation_and_oracle_guards(self):
         text = read('skills/fix-issue/SKILL.md')
         for phrase in (
+            'Skip for already-localized code-review edits where no symptom needs reproduction',
             'Set aside solution-only text, proposed patches, and guessed root causes',
             'git worktree add',
             'never `stash`, `checkout`, or `reset`',
@@ -122,22 +113,21 @@ class PromptConsistencyTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
 
-    def test_orchestrate_projects_references_and_git_delivery_alignment(self):
+    def test_orchestrate_projects_references_and_delegation_guards(self):
         skill_dir = ROOT / 'skills/orchestrate-projects'
         refs = sorted(p.name for p in (skill_dir / 'references').glob('*.md'))
         self.assertEqual(refs, ['git-delivery.md', 'independent-review.md', 'writing-records.md'])
-        assets = sorted(p.name for p in (skill_dir / 'assets').glob('*.md'))
-        self.assertEqual(assets, ['project-roadmap.md', 'task-plan.md'])
+        self.assertFalse((skill_dir / 'assets').exists())
+        self.assertFalse((skill_dir / 'scripts').exists())
         git_ref = read('skills/orchestrate-projects/references/git-delivery.md')
-        self.assertIn('reuse the same branch and push to update the PR/MR', git_ref)
+        self.assertIn('separate `git worktree`', git_ref)
         review_ref = read('skills/orchestrate-projects/references/independent-review.md')
         self.assertIn('default 2-round budget', review_ref)
         self.assertIn('CONDITIONAL GO', review_ref)
         self.assertIn('do not reverse-engineer low-probability synthetic counterexamples', review_ref)
         orch_skill = read('skills/orchestrate-projects/SKILL.md')
         self.assertIn('surface key findings, blockers, or direction changes while the user can still weigh in', orch_skill)
-        handoff_skill = read('skills/prepare-agent-handoff/SKILL.md')
-        self.assertIn('internal troubleshooting or deliberations meant only for the sender', handoff_skill)
+        self.assertIn('omit sender-only deliberations, and never expand authority', orch_skill)
 
     def test_clean_ui_copy_skill_structure(self):
         text = read('skills/clean-ui-copy/SKILL.md')
@@ -157,7 +147,6 @@ class PromptConsistencyTests(unittest.TestCase):
         for path in (
             'skills/plan-outcomes/SKILL.md',
             'skills/orchestrate-projects/SKILL.md',
-            'skills/prepare-agent-handoff/SKILL.md',
         ):
             with self.subTest(path=path):
                 self.assertIn('--git-common-dir', read(path))

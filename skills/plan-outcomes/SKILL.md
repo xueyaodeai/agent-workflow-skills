@@ -2,14 +2,14 @@
 name: plan-outcomes
 description: Define requirements, compare options when tradeoffs matter, and set verifiable acceptance criteria. Use for requested planning, milestone design, or consequential scope and acceptance decisions.
 metadata:
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # Plan Outcomes and Acceptance
 
-Turn goals into sourced requirements, clear execution stages, and decidable pass conditions. For simple tasks, return a concise plan in chat; for multi-stage work, update the active plan or adapt [assets/outcome-plan.md](assets/outcome-plan.md).
+Turn goals into sourced requirements, clear execution stages, and decidable pass conditions. Return a concise plan in chat by default; for multi-stage work, update the active durable plan instead of creating a second file.
 
-Planning requests stay read-only unless implementation is also authorized. Keep durable local plans outside Git under `$(git rev-parse --git-common-dir)/agent/` unless the user asks to track them. When paired with `orchestrate-projects`, write directly into its active task plan or roadmap instead of creating a second file.
+Planning requests stay read-only unless implementation is also authorized. Keep durable local plans outside Git under `$(git rev-parse --git-common-dir)/agent/` unless the user asks to track them.
 
 ## 1. Separate facts, requirements, and assumptions
 
@@ -24,7 +24,7 @@ Consider doing nothing, deferring, or reusing existing capabilities when relevan
 
 ## 2. Clarify in dependency order
 
-Discover accessible facts first, then ask only the few questions whose answers change downstream branches—ordered by dependency, with impact and a recommended choice. When upstream items or records are incomplete—even in a read-only check—draft the missing content (such as concrete steps, provisional expected checks, or candidate config) from available context, clearly marked `provisional/to-confirm`, before asking the smallest decision question.
+Discover accessible facts first, then ask only the few questions whose answers change downstream branches—ordered by dependency, with impact and a recommended choice.
 
 Continue planning independent branches while waiting. Never silently convert an unanswered recommendation on a consequential choice into a confirmed decision. Give concrete scenarios and counterexamples for ambiguous terms (e.g., “complete”, “synced”).
 
@@ -36,15 +36,11 @@ Write decidable pass conditions before listing implementation tasks:
 - Name the exact observable check and evidence to obtain—vague goals like “tests pass” or “good UX” are not acceptance criteria.
 - Record **checks to perform**, never fictional passing results.
 
-Choose the simplest complete approach that meets full acceptance. Compare alternatives only when real time, cost, risk, or lifecycle tradeoffs exist; do not fabricate a second option when one path is clearly best.
-
-If existing in-repo primitives cannot cover a required architecture change or non-trivial mechanism, first search GitHub or other open-source hosts for actively maintained frameworks or libraries. Evaluate candidates before writing custom code. Compare direct adoption, composing mature building blocks with a thin bridge, and adapting proven designs, and record why leading candidates were selected, adapted, or rejected.
+Choose the simplest complete approach that meets full acceptance. Compare alternatives only when real time, cost, risk, or lifecycle tradeoffs exist; do not fabricate a second option when one path is clearly best. For an architecture change or non-trivial mechanism that existing in-repo primitives cannot cover, check actively maintained open-source libraries or frameworks before proposing custom code.
 
 ## 4. Work backward to stages and tasks
 
 Split stages only at real dependency, delivery, or independently observable outcome boundaries. Keep near-term tasks executable (action, deliverable, dependencies, acceptance link) and distant work at outcome + refinement trigger.
-
-When promoting a prototype or offline check into mainline or CI, verify that its inputs and credentials exist in the target runtime, reuse repo primitives over local fixtures, confirm a real consumer exists, and retire superseded paths.
 
 ## 5. Completeness check
 

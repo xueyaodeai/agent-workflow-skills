@@ -1,8 +1,8 @@
 ---
 name: fix-issue
-description: Reproduce a reported bug and diagnose its cause. Use for bug diagnosis or to repair and verify a reported failure when requested.
+description: Reproduce a reported bug or failure and diagnose its root cause, then verify repairs when requested. Skip for already-localized code-review edits where no symptom needs reproduction.
 metadata:
-  version: 2.0.0
+  version: 2.1.0
 ---
 
 # Fix Issue
@@ -21,8 +21,7 @@ Derive expected behavior from requirements or authoritative contracts, never fro
 
 Run the smallest faithful reproduction against the affected code without mocking away the implicated boundary. Distinguish the reported bug from setup, dependency, or environment errors, and preserve the trigger, preconditions, observed failure, and pass condition as a reusable regression test (or exact manual steps when integration-only).
 
-- **Intermittent failures:** Record attempts and failure rate, use a controlled trigger when possible, and set a repeat count and pass threshold before fixing.
-- **Unreproduced or blocked:** Report what was tried and the smallest missing input or access. A complete static counterexample can justify a repair, but label its evidence static and keep runtime verification pending. Never implement a speculative fix without a runtime or static reproduction.
+For intermittent failures, record the observed failure rate and declare a repeat count and pass threshold before fixing. Never implement a speculative fix without a runtime or static reproduction; if only a complete static counterexample is possible, mark runtime verification pending, and if unreproduced or blocked, report what was tried and the smallest missing input or access.
 
 ## 3. Locate the root cause
 
@@ -35,9 +34,5 @@ When evidence is incomplete, label the explanation a hypothesis and run the smal
 Connect the fix directly to the confirmed cause (or an explicit, reversible experiment with a disproof check) and verify:
 
 1. **Old fails, new passes:** Confirm the regression test fails on the old implementation for the target defect and passes after the fix. If the test was written after editing, verify the old revision in an isolated `git worktree add` checkout—never `stash`, `checkout`, or `reset` the user's working tree. If the old revision cannot run, state that gap explicitly.
-2. **Real outcomes:** Check outputs and side effects, not just exit codes; keep the original oracle and boundary intact; for intermittent bugs, run the pre-declared repeat count and report the denominator.
-3. **Honest closeout:** Report status according to actual evidence:
-   - **Repaired:** reproduction, confirmed cause (or remaining hypothesis), fix rationale, before/after verification, and delivery state.
-   - **Repaired (static evidence only):** same items, with runtime verification explicitly pending.
-   - **Diagnosis only:** reproduction, cause/hypotheses with evidence, and proposed repair (not implemented).
-   - **Not reproduced / blocked:** conditions tried, remaining symptoms, and smallest missing input or access.
+2. **Real outcomes:** Check outputs and side effects, not just exit codes; keep the original oracle and boundary intact; for intermittent bugs, run the declared repeat count and report the denominator.
+3. **Honest closeout:** Report the actual evidence state (repaired with runtime verification, repaired with static evidence only, diagnosis only, or not reproduced/blocked), citing the reproduction, confirmed cause or remaining hypothesis, verification evidence, and delivery state.

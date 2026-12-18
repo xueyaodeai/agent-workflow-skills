@@ -13,7 +13,6 @@ python3 -m unittest discover -s tests -v
 
 - `test_skill_metadata.py` verifies `SKILL.md` frontmatter, semver `metadata.version`, and host invocation policies.
 - `test_prompt_consistency.py` verifies template layout, skill compactness, core guards, and `behavior_cases.json` integrity.
-- `test_validate_project_docs.py` tests `validate_project_docs.py` on materialized `Outcome Plan`, `Task Plan`, and `Project Roadmap` documents (placeholders, state transitions, and completion contradictions).
 
 These checks guard against structural drift only; they do not prove model behavior.
 

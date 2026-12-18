@@ -1,4 +1,0 @@
-interface:
-  display_name: "Agent 上下文交接"
-  short_description: "将目标上下文缺少的信息打包为最小可执行交接契约"
-  default_prompt: "使用 $prepare-agent-handoff 只把目标上下文缺少的信息打包为最小可执行交接契约。"

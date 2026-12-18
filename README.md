@@ -1,6 +1,6 @@
 # Agent Workflow Skills
 
-Compact, reusable agent skills for planning, bug diagnosis/repair, multi-session project coordination, clean handoffs, and clutter-free UI copy.
+Compact, reusable agent skills for planning, bug diagnosis/repair, multi-session project coordination, and clutter-free UI copy.
 
 ## Skills
 
@@ -9,7 +9,6 @@ Compact, reusable agent skills for planning, bug diagnosis/repair, multi-session
 | `plan-outcomes` | Turn goals into sourced requirements, clear tradeoffs, stages, and decidable acceptance criteria. |
 | `fix-issue` | Independently reproduce reported bugs, isolate root causes, and verify repairs with old-fails/new-passes checks. |
 | `orchestrate-projects` | Keep multi-session or multi-task work resumable with one task plan or roadmap and evidence-backed closeout. |
-| `prepare-agent-handoff` | Package only the missing context into a self-contained handoff contract for another agent, schedule, or evaluation. |
 | `clean-ui-copy` | Keep frontend interfaces free of redundant prose that explains the page, layout, controls, or displayed data. |
 
 Each skill is self-contained under `skills/<skill-name>/` with its own triggering metadata, workflow, and optional references or assets.
@@ -55,12 +54,6 @@ Run the repository checks with Python 3.10 or later:
 python3 -m pip install -r tests/requirements.txt
 python3 scripts/validate_skill_metadata.py
 python3 -m unittest discover -s tests -v
-```
-
-For materialized plan or roadmap documents:
-
-```bash
-python3 skills/orchestrate-projects/scripts/validate_project_docs.py path/to/task-plan.md
 ```
 
 The suite checks document contradictions and prompt consistency, not real model behavior. See [tests/README.md](tests/README.md) for behavioral cases and evaluation guidance, and [docs/prompt-guidance.md](docs/prompt-guidance.md) for prompt design rationale. Note that these prompts and static checks are not a tool-level permission enforcement system, and installing a skill alone does not install a universal rule.

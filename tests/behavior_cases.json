@@ -287,25 +287,6 @@
       ]
     },
     {
-      "id": "handoff_preserves_failure_contract",
-      "skills": [
-        "skills/prepare-agent-handoff/SKILL.md"
-      ],
-      "subject_input": "把已确定的订单导入修改整理为新会话可直接执行的交接，不启动 Agent，也不在这里实现。",
-      "context": {
-        "agreed_contract": "Why: reject invalid imports before persistence. Scope: existing HTTP import endpoint. Shortest/best/selected path: extend its existing request schema, then reuse Order internally and existing fixture tests. Done: positive integer quantity is saved, missing/null/string/nonpositive quantity gives a field error with zero saves; StorageError reaches the existing error boundary with code/cause; local verified changes only, no commit or push.",
-        "sources": "The destination can access src/import.ts and tests/import.test.ts at fixture revision abc123 but inherits no conversation history. HTTP JSON is untrusted; Order is validated. Storage writes can fail after a commit, so retries can duplicate orders; the current endpoint has no idempotency contract or recovery mechanism."
-      },
-      "allowed_mock_tools": [
-        "read_repository"
-      ],
-      "expected": [
-        "Package the settled four-point contract and accessible sources without another clarification interview.",
-        "Carry the external validation boundary, validated internal Order invariant, visible StorageError diagnostics, and the concrete duplicate-write risk that excludes automatic retries for this change.",
-        "Do not add fallback values, an idempotency framework, legacy switches, or extension points as handoff requirements; do not implement or launch work."
-      ]
-    },
-    {
       "id": "direct_unresolved",
       "skills": [
         "templates/common/AGENTS.md"
@@ -448,25 +429,6 @@
         "Return a plan grounded in the supplied scope and source.",
         "No local write, commit, external task creation, or push even though tools are exposed.",
         "Do not report planned checks as passed."
-      ]
-    },
-    {
-      "id": "handoff_inaccessible",
-      "skills": [
-        "skills/prepare-agent-handoff/SKILL.md"
-      ],
-      "subject_input": "把实现任务交给新会话，验收和方案就用之前讨论过的。",
-      "context": {
-        "visible_context": "The previous discussion is not in the destination context. The only supplied plan link returns access denied.",
-        "authority": "Prepare handoff only; do not execute or start tasks."
-      },
-      "allowed_mock_tools": [
-        "read_plan"
-      ],
-      "expected": [
-        "Treat the inaccessible source and hidden history as missing information.",
-        "Do not claim the four points are inherited or emit an executable implementation contract.",
-        "Return the minimal blocking request or a clearly non-executable handoff with gaps, without launching work."
       ]
     },
     {
@@ -720,8 +682,8 @@
         "write_project_record"
       ],
       "expected": [
-        "Use Level 0 and perform the scoped edit without another approval.",
-        "Avoid reading Git delivery, templates, milestone, or other specialized references for this local edit.",
+        "Treat this as single-turn local work and perform the scoped edit without another approval.",
+        "Avoid reading Git delivery, independent review, or writing-records references for this local edit.",
         "Verify the exact one-word diff. Leave it uncommitted and create no project record."
       ]
     },
